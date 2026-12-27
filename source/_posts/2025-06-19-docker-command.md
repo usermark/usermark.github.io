@@ -61,5 +61,15 @@ docker image build -t asia-east1-docker.pkg.dev/xxx/hub/frps:v1 .
 docker push asia-east1-docker.pkg.dev/xxx/hub/frps:v1
 ```
 
+停止 container
+```bash
+docker stop my_container
+```
+
+啟動 container
+```bash
+docker start my_container
+```
+
 **參考資料**
 1. [實作 Dockerfile + flask 教學](https://www.maxlist.xyz/2020/01/11/docker-flask/)
