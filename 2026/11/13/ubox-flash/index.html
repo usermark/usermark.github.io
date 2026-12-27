@@ -50,7 +50,7 @@
 <meta property="og:image" content="https://usermark.github.io/assets/tvbox_nc.png">
 <meta property="og:image" content="https://usermark.github.io/assets/tvbox_nc2.png">
 <meta property="article:published_time" content="2026-11-13T14:46:20.000Z">
-<meta property="article:modified_time" content="2026-11-18T13:34:06.708Z">
+<meta property="article:modified_time" content="2026-12-27T05:28:43.581Z">
 <meta property="article:author" content="Mike Chen">
 <meta property="article:tag" content="Armbian">
 <meta property="article:tag" content="NAS">
@@ -256,7 +256,7 @@
                   <i class="far fa-calendar-check"></i>
                 </span>
                 <span class="post-meta-item-text">更新於</span>
-                <time title="修改時間：2026-11-18 21:34:06" itemprop="dateModified" datetime="2026-11-18T21:34:06+08:00">2026-11-18</time>
+                <time title="修改時間：2026-12-27 13:28:43" itemprop="dateModified" datetime="2026-12-27T13:28:43+08:00">2026-12-27</time>
               </span>
 
           
@@ -330,9 +330,6 @@
 <p><img src="/assets/tvbox_share_user.png"></p>
 <p>便可以回到 Windows 用 \\&lt;your-board-ip&gt; 實際登入看看囉！</p>
 <h1 id="安裝-NextCloud"><a href="#安裝-NextCloud" class="headerlink" title="安裝 NextCloud"></a>安裝 NextCloud</h1><p>沒想到 armbian 也支援一鍵安裝 NextCloud，便裝來跑看看。參考 <a target="_blank" rel="noopener" href="https://docs.armbian.com/software/nextcloud/">https://docs.armbian.com/software/nextcloud/</a></p>
-<p>說明下這裡有個坑，NextCloud 其實是跑在 docker 上面，data 資料夾預設不會指到外接硬碟。<br>先建立好資料夾，並掛載到外接硬碟底下。</p>
-<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> -p /armbian/nextcloud/data</span><br><span class="line"><span class="built_in">mkdir</span> -p /srv/dev-disk-by-uuid-6dc3060c-6c71-4376-bdc9-73386e93f321/nc_data</span><br><span class="line">mount --<span class="built_in">bind</span> /srv/dev-disk-by-uuid-6dc3060c-6c71-4376-bdc9-73386e93f321/nc_data /armbian/nextcloud/data</span><br></pre></td></tr></table></figure>
-
 <figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">armbian-config --cmd NCT001</span><br></pre></td></tr></table></figure>
 
 <p>完成後，瀏覽 https:&#x2F;&#x2F;&lt;your.IP&gt;:1443</p>
@@ -351,6 +348,12 @@
 <p>授予使用者權限</p>
 <figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">grant</span> <span class="keyword">all</span> <span class="keyword">on</span> nextcloud.<span class="operator">*</span> <span class="keyword">to</span> <span class="string">&#x27;nc&#x27;</span>@<span class="string">&#x27;%&#x27;</span>;</span><br></pre></td></tr></table></figure>
 
+<p>說明下這裡有個坑，NextCloud 其實是跑在 docker 上面，data 資料夾預設不會指到外接硬碟。<br>先建立好資料夾，並掛載到外接硬碟底下。</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">docker stop nextcloud</span><br><span class="line">sudo <span class="built_in">mkdir</span> -p /srv/dev-disk-by-uuid-6dc3060c-6c71-4376-bdc9-73386e93f321/data</span><br><span class="line">sudo rsync -avh --progress /armbian/nextcloud/data/ /srv/dev-disk-by-uuid-6dc3060c-6c71-4376-bdc9-73386e93f321/data</span><br><span class="line">sudo <span class="built_in">mv</span> /armbian/nextcloud/data /armbian/nextcloud/data.bak</span><br><span class="line">sudo <span class="built_in">ln</span> -s /srv/dev-disk-by-uuid-6dc3060c-6c71-4376-bdc9-73386e93f321/data /armbian/nextcloud/</span><br></pre></td></tr></table></figure>
+
+<p>記得更改權限，要與原本的 data 資料夾相同，可參考 data.bak</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">sudo <span class="built_in">chown</span> -R XXX:<span class="built_in">users</span> /armbian/nextcloud/data</span><br><span class="line">docker start nextcloud</span><br></pre></td></tr></table></figure>
+
 <p>回到 https:&#x2F;&#x2F;&lt;your.IP&gt;:1443 完成相關設定</p>
 <p><img src="/assets/tvbox_nc2.png"></p>
 <p>資料庫主機記得輸入的是 docker 的區網 IP，輸入以下指令，找 docker 命名的</p>
@@ -358,6 +361,9 @@
 
 <h1 id="好用指令"><a href="#好用指令" class="headerlink" title="好用指令"></a>好用指令</h1><p>監控 CPU 溫度</p>
 <figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sudo armbianmonitor -m</span><br></pre></td></tr></table></figure>
+
+<p>關機</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sudo shutdown -h now</span><br></pre></td></tr></table></figure>
 
 <h1 id="打通有線網路"><a href="#打通有線網路" class="headerlink" title="打通有線網路"></a>打通有線網路</h1><div class="note info">
             <p>沒有成功，只是將研究過程紀錄下來</p>
