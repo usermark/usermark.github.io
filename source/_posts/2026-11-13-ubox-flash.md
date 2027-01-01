@@ -353,7 +353,12 @@ docker start nextcloud
 ip a
 ```
 
-# 好用指令
+# 常用指令
+
+將新的照片和影片加入資料庫
+```sh
+docker exec nextcloud occ files:scan --all
+```
 
 監控 CPU 溫度
 ```sh

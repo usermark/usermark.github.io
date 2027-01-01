@@ -5,6 +5,8 @@ tags:
   - NextCloudPi
   - NextCloud
   - NAS
+  - Btrfs
+  - rclone
 date: 2024-09-28 23:38:01
 ---
 
